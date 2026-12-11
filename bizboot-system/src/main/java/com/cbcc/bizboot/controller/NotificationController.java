@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -36,12 +37,14 @@ public class NotificationController {
 
     @Operation(summary = "分页查询")
     @GetMapping
-    PagedModel<Notification> find(NotificationQueryDTO notificationQueryDTO, Pageable pageable) {
+    @PreAuthorize("hasAuthority('system:notification:list')")
+    PagedModel<Notification> list(NotificationQueryDTO notificationQueryDTO, Pageable pageable) {
         return new PagedModel<>(notificationService.find(notificationQueryDTO, pageable));
     }
 
     @Operation(summary = "查询")
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:notification:get')")
     Notification get(@PathVariable Long id) {
         return notificationService.get(id);
     }
@@ -66,6 +69,7 @@ public class NotificationController {
 
     @Operation(summary = "创建")
     @PostMapping
+    @PreAuthorize("hasAuthority('system:notification:create')")
     Notification create(@Valid @RequestBody NotificationModel model) {
         Notification notification = BeanUtils.newAndCopy(model, Notification.class);
         return notificationService.create(notification);
@@ -73,6 +77,7 @@ public class NotificationController {
 
     @Operation(summary = "修改")
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:notification:update')")
     void update(@PathVariable Long id, @Valid @RequestBody NotificationModel model) {
         Notification notification = BeanUtils.newAndCopy(model, Notification.class);
         notification.setId(id);
@@ -81,12 +86,14 @@ public class NotificationController {
 
     @Operation(summary = "修改是否生效状态")
     @PatchMapping("/{id}/active")
+    @PreAuthorize("hasAuthority('system:notification:update')")
     void updateActive(@PathVariable Long id, @Valid @RequestBody ActiveModel model) {
         notificationService.updateActive(id, model.getActive());
     }
 
     @Operation(summary = "删除")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:notification:delete')")
     void delete(@PathVariable Long id) {
         notificationService.delete(id);
     }

@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,6 +32,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ErrorBody> handlerBadRequestException(BadRequestException ex) {
         return handleException(HttpStatus.BAD_REQUEST, ex, Level.INFO);
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorBody> handleAccessDeniedException(AccessDeniedException ex) {
+        return handleException(HttpStatus.FORBIDDEN, ex, Level.WARN);
     }
 
     @ExceptionHandler(ServiceException.class)

@@ -15,6 +15,7 @@ import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -41,18 +42,21 @@ public class UserController {
 
     @Operation(summary = "分页查询")
     @GetMapping
-    PagedModel<User> find(UserQueryDTO userQueryDTO, Pageable pageable) {
+    @PreAuthorize("hasAuthority('system:user:list')")
+    PagedModel<User> list(UserQueryDTO userQueryDTO, Pageable pageable) {
         return new PagedModel<>(userService.find(userQueryDTO, pageable));
     }
 
     @Operation(summary = "查询")
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:user:get')")
     User get(@PathVariable Long id) {
         return userService.get(id);
     }
 
     @Operation(summary = "创建")
     @PostMapping
+    @PreAuthorize("hasAuthority('system:user:create')")
     User create(@Valid @RequestBody UserModel userModel) throws BadRequestException {
         User user = BeanUtils.newAndCopy(userModel, User.class);
         user.setDept(new Dept(userModel.getDeptId()));
@@ -65,6 +69,7 @@ public class UserController {
 
     @Operation(summary = "修改")
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:user:update')")
     void update(@PathVariable Long id, @Valid @RequestBody UpdateUserDTO updateUserDTO) {
         updateUserDTO.setId(id);
         userService.update(updateUserDTO);
@@ -72,24 +77,28 @@ public class UserController {
 
     @Operation(summary = "修改是否启用状态")
     @PatchMapping("/{id}/enabled")
+    @PreAuthorize("hasAuthority('system:user:update')")
     void updateEnabled(@PathVariable Long id, @Valid @RequestBody EnabledModel enabledModel) {
         userService.updateEnabled(id, enabledModel.getEnabled());
     }
 
     @Operation(summary = "查询用户角色 id 列表")
     @GetMapping("/{id}/roles")
+    @PreAuthorize("hasAuthority('system:user:get')")
     List<Long> getRoleIds(@PathVariable Long id) {
         return userService.getRoleIds(id);
     }
 
     @Operation(summary = "修改用户角色")
     @PatchMapping("/{id}/roles")
+    @PreAuthorize("hasAuthority('system:user:update')")
     void updateRoles(@PathVariable Long id, @RequestBody List<Long> roleIds) {
         userService.updateRoles(id, roleIds);
     }
 
     @Operation(summary = "删除")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:user:delete')")
     void delete(@PathVariable Long id) {
         userService.delete(id);
     }

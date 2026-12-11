@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PagedModel;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,18 +33,21 @@ public class DeptController {
 
     @Operation(summary = "分页查询")
     @GetMapping
-    PagedModel<Dept> find(DeptQueryDTO deptQueryDTO, Pageable pageable) {
+    @PreAuthorize("hasAuthority('system:dept:list')")
+    PagedModel<Dept> list(DeptQueryDTO deptQueryDTO, Pageable pageable) {
         return new PagedModel<>(deptService.find(deptQueryDTO, pageable));
     }
 
     @Operation(summary = "查询")
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:dept:get')")
     Dept get(@PathVariable Long id) {
         return deptService.get(id);
     }
 
     @Operation(summary = "创建")
     @PostMapping
+    @PreAuthorize("hasAuthority('system:dept:create')")
     Dept create(@Valid @RequestBody DeptModel deptModel) {
         Dept dept = BeanUtils.newAndCopy(deptModel, Dept.class);
         return deptService.create(dept);
@@ -51,6 +55,7 @@ public class DeptController {
 
     @Operation(summary = "修改")
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:dept:update')")
     void update(@PathVariable Long id, @Valid @RequestBody DeptModel deptModel) {
         Dept user = BeanUtils.newAndCopy(deptModel, Dept.class);
         user.setId(id);
@@ -59,6 +64,7 @@ public class DeptController {
 
     @Operation(summary = "删除")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:dept:delete')")
     void delete(@PathVariable Long id) {
         deptService.delete(id);
     }

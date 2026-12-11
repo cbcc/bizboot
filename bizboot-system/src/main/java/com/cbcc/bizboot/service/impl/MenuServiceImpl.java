@@ -1,9 +1,13 @@
 package com.cbcc.bizboot.service.impl;
 
 import com.cbcc.bizboot.entity.Menu;
+import com.cbcc.bizboot.entity.RoleMenu;
+import com.cbcc.bizboot.entity.UserRole;
 import com.cbcc.bizboot.entity.dto.MenuQueryDTO;
 import com.cbcc.bizboot.exception.BadRequestException;
 import com.cbcc.bizboot.repository.MenuRepository;
+import com.cbcc.bizboot.repository.RoleMenuRepository;
+import com.cbcc.bizboot.repository.UserRoleRepository;
 import com.cbcc.bizboot.service.MenuService;
 import com.cbcc.bizboot.util.BeanUtils;
 import org.springframework.data.domain.Example;
@@ -20,14 +24,38 @@ public class MenuServiceImpl implements MenuService {
 
     private final MenuRepository menuRepository;
 
-    public MenuServiceImpl(MenuRepository menuRepository) {
+    private final UserRoleRepository userRoleRepository;
+
+    private final RoleMenuRepository roleMenuRepository;
+
+    public MenuServiceImpl(MenuRepository menuRepository, UserRoleRepository userRoleRepository, RoleMenuRepository roleMenuRepository) {
         this.menuRepository = menuRepository;
+        this.userRoleRepository = userRoleRepository;
+        this.roleMenuRepository = roleMenuRepository;
     }
 
     @Override
     public List<Menu> find(MenuQueryDTO menuQueryDTO) {
         Menu menu = BeanUtils.newAndCopy(menuQueryDTO, Menu.class);
         return menuRepository.findAll(Example.of(menu));
+    }
+
+    @Override
+    public List<Menu> findByUserId(long userId) {
+        // 查询用户角色
+        List<Long> roleIds = userRoleRepository.findByUserId(userId)
+                .stream().map(UserRole::getRoleId).toList();
+        if (roleIds.isEmpty()) {
+            return List.of();
+        }
+        // 查询角色菜单
+        List<Long> menuIds = roleMenuRepository.findByRoleIdIn(roleIds)
+                .stream().map(RoleMenu::getMenuId).distinct().toList();
+        if (menuIds.isEmpty()) {
+            return List.of();
+        }
+
+        return menuRepository.findAllById(menuIds);
     }
 
     @Override

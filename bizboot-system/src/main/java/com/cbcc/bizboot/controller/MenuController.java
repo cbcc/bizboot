@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -35,18 +36,21 @@ public class MenuController {
 
     @Operation(summary = "列表查询")
     @GetMapping
-    List<Menu> find(MenuQueryDTO menuQueryDTO) {
+    @PreAuthorize("hasAuthority('system:menu:list')")
+    List<Menu> list(MenuQueryDTO menuQueryDTO) {
         return menuService.find(menuQueryDTO);
     }
 
     @Operation(summary = "查询")
     @GetMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:menu:get')")
     Menu get(@PathVariable Long id) {
         return menuService.get(id);
     }
 
     @Operation(summary = "创建")
     @PostMapping
+    @PreAuthorize("hasAuthority('system:menu:create')")
     Menu create(@Valid @RequestBody MenuModel menuModel) {
         Menu menu = BeanUtils.newAndCopy(menuModel, Menu.class);
         return menuService.create(menu);
@@ -54,6 +58,7 @@ public class MenuController {
 
     @Operation(summary = "修改")
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:menu:update')")
     void update(@PathVariable Long id, @Valid @RequestBody MenuModel menuModel) {
         if (menuModel.getType().equals(MenuType.BUTTON.key())) {
             if (StringUtils.isBlank(menuModel.getAuths())) {
@@ -74,6 +79,7 @@ public class MenuController {
 
     @Operation(summary = "删除", description = "删除菜单及其所有子菜单")
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('system:menu:delete')")
     void delete(@PathVariable Long id) {
         menuService.delete(id);
     }

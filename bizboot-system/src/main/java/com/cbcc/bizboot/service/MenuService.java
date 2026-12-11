@@ -9,6 +9,8 @@ public interface MenuService {
 
     List<Menu> find(MenuQueryDTO menuQueryDTO);
 
+    List<Menu> findByUserId(long userId);
+
     Menu get(long id);
 
     Menu create(Menu menu);
