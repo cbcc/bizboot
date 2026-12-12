@@ -42,6 +42,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .withUsername(user.getUsername())
                 .password(user.getPassword())
                 .authorities(authorities)
+                .disabled(!user.getEnabled())
                 .build();
     }
 }

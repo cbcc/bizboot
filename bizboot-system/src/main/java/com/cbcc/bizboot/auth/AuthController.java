@@ -45,37 +45,32 @@ public class AuthController {
 
     @Operation(summary = "登录")
     @PostMapping("/login")
-    public LoginResult login(@RequestBody @Valid LoginRequest loginRequest) {
-        try {
-            // 生成未验证的身份凭证
-            String username = loginRequest.getUsername();
-            String password = new String(Base64.getDecoder().decode(loginRequest.getPassword()));
-            UsernamePasswordAuthenticationToken authenticationToken = UsernamePasswordAuthenticationToken
-                    .unauthenticated(username, password);
-            // 身份验证
-            Authentication authentication = authenticationManager.authenticate(authenticationToken);
-            // 生成 token
-            User user = (User) authentication.getPrincipal();
-            Date expiration = jwtUtils.generateExpiration(TokenType.AccessToken);
-            final String accessToken = jwtUtils.generateAccessToken(user.getUsername(), expiration);
-            final String refreshToken = jwtUtils.generateRefreshToken(user.getUsername());
+    public LoginResult login(@RequestBody @Valid LoginRequest loginRequest) throws AuthenticationException {
+        // 生成未验证的身份凭证
+        String username = loginRequest.getUsername();
+        String password = new String(Base64.getDecoder().decode(loginRequest.getPassword()));
+        UsernamePasswordAuthenticationToken authenticationToken = UsernamePasswordAuthenticationToken
+                .unauthenticated(username, password);
+        // 身份验证
+        Authentication authentication = authenticationManager.authenticate(authenticationToken);
+        // 生成 token
+        User user = (User) authentication.getPrincipal();
+        Date expiration = jwtUtils.generateExpiration(TokenType.AccessToken);
+        final String accessToken = jwtUtils.generateAccessToken(user.getUsername(), expiration);
+        final String refreshToken = jwtUtils.generateRefreshToken(user.getUsername());
 
-            UserInfo userInfo = userService.getUserInfo(username);
-            LoginResult loginResult = new LoginResult();
-            loginResult.setAccessToken(accessToken);
-            loginResult.setRefreshToken(refreshToken);
-            loginResult.setExpires(DateUtils.toLocalDateTime(expiration));
-            loginResult.setUsername(userInfo.getUsername());
-            loginResult.setNickname(userInfo.getNickname());
-            loginResult.setGender(userInfo.getGender());
-            loginResult.setPhone(userInfo.getPhone());
-            loginResult.setEmail(userInfo.getEmail());
-            loginResult.setDeptName(userInfo.getDeptName());
-            return loginResult;
-
-        } catch (AuthenticationException e) {
-            throw new BadRequestException("用户名或密码错误");
-        }
+        UserInfo userInfo = userService.getUserInfo(username);
+        LoginResult loginResult = new LoginResult();
+        loginResult.setAccessToken(accessToken);
+        loginResult.setRefreshToken(refreshToken);
+        loginResult.setExpires(DateUtils.toLocalDateTime(expiration));
+        loginResult.setUsername(userInfo.getUsername());
+        loginResult.setNickname(userInfo.getNickname());
+        loginResult.setGender(userInfo.getGender());
+        loginResult.setPhone(userInfo.getPhone());
+        loginResult.setEmail(userInfo.getEmail());
+        loginResult.setDeptName(userInfo.getDeptName());
+        return loginResult;
     }
 
     @Operation(summary = "刷新令牌")
