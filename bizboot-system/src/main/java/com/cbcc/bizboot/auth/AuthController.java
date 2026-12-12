@@ -49,6 +49,9 @@ public class AuthController {
         // 生成未验证的身份凭证
         String username = loginRequest.getUsername();
         String password = new String(Base64.getDecoder().decode(loginRequest.getPassword()));
+        if (password.length() < 6 || password.length() > 18) {
+            throw new BadRequestException("[password]为6-18位数字, 字母, 符号组合");
+        }
         UsernamePasswordAuthenticationToken authenticationToken = UsernamePasswordAuthenticationToken
                 .unauthenticated(username, password);
         // 身份验证

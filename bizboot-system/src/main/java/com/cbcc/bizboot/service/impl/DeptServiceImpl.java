@@ -32,7 +32,7 @@ public class DeptServiceImpl implements DeptService {
     @Override
     public Dept get(long id) {
         return deptRepository.findById(id)
-                .orElseThrow(() -> new BadRequestException(MessageFormat.format("用户不存在. id = {0}", id)));
+                .orElseThrow(() -> new BadRequestException(MessageFormat.format("部门不存在. id = {0}", id)));
     }
 
     @Override

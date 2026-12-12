@@ -61,8 +61,8 @@ public class UserController {
         User user = BeanUtils.newAndCopy(userModel, User.class);
         user.setDept(new Dept(userModel.getDeptId()));
         String password = new String(Base64.getDecoder().decode(user.getPassword()));
-        if (password.length() > 30) {
-            throw new BadRequestException("[password]最大长度为30");
+        if (password.length() < 6 || password.length() > 18) {
+            throw new BadRequestException("[password]为6-18位数字, 字母, 符号组合");
         }
         return userService.create(user);
     }
@@ -107,8 +107,8 @@ public class UserController {
     @PatchMapping("/me/password")
     void updatePassword(@Valid @RequestBody UpdatePasswordDTO updatePasswordDTO) throws BadRequestException {
         String newPwd = new String(Base64.getDecoder().decode(updatePasswordDTO.getNewPwd()));
-        if (newPwd.length() > 30) {
-            throw new BadRequestException("密码最大长度为30");
+        if (newPwd.length() < 6 || newPwd.length() > 18) {
+            throw new BadRequestException("[password]为6-18位数字, 字母, 符号组合");
         }
         updatePasswordDTO.setNewPwd(newPwd);
         updatePasswordDTO.setOldPwd(new String(Base64.getDecoder().decode(updatePasswordDTO.getOldPwd())));

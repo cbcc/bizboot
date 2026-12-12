@@ -104,7 +104,7 @@ CREATE TABLE `dept` (
   `id` INT(16) UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'Id',
   `parent_id` INT(16) UNSIGNED NOT NULL DEFAULT 0 COMMENT '上级部门Id',
   `name` VARCHAR(32) NOT NULL COMMENT '名称',
-  `type` TINYINT UNSIGNED NOT NULL COMMENT '类型 1-总公司 2-分公司 3-部门',
+  `type` TINYINT UNSIGNED NOT NULL COMMENT '类型 0-总公司 1-分公司 2-部门',
   `sort` INT(4) NULL COMMENT '排序',
   `enabled` BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否启用 0-停用 1-启用',
   `remark` VARCHAR(255) NULL COMMENT '备注',
@@ -145,7 +145,7 @@ CREATE TABLE `user_notification_read` (
 ) ENGINE=INNODB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COMMENT='用户通知阅读表';
 
 -- 初始数据
-INSERT INTO `dept` VALUES (1, 0, '丐帮', 1, 0, 1, '', NOW(), 'system', NOW(), 'system');
+INSERT INTO `dept` VALUES (1, 0, '丐帮', 0, 0, 1, '', NOW(), 'system', NOW(), 'system');
 
 INSERT INTO `user` VALUES (1, 'admin', 'admin', 0, 1, '13411111111', '', '{noop}admin123', 1, NOW(), 'system', NOW(), 'system');
 INSERT INTO `user` VALUES (2, 'common', 'common', 0, 1, '13411111112', '', '{noop}admin123', 1, NOW(), 'system', NOW(), 'system');
