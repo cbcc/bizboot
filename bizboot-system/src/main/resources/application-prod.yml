@@ -9,6 +9,12 @@ server:
   servlet:
     context-path: /
 
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 logging:
   file:
     name: /opt/log/app.log
